@@ -90,6 +90,12 @@ Style, appearance, lyrics mode, clipboard size, per-type notifications, and laun
 - Optional: [Claude Code](https://claude.com/claude-code) for the Claude tab, VS Code for the launcher,
   [DBngin](https://dbngin.com) for the MySQL switch
 
+## Download
+
+Grab `Poni-x.y.z.zip` from the [latest release](https://github.com/achmadsyahrian/poni-notch/releases/latest),
+unzip it, and move **Poni.app** to Applications. Poni isn't notarized, so the first time macOS blocks it:
+open it once, then click **Open Anyway** in **System Settings → Privacy & Security**.
+
 ## Build and install
 
 ```bash
@@ -166,6 +172,7 @@ Sources/Poni/       App code (SwiftUI + AppKit), one file per feature
 Resources/          Info.plist and the Claude Code hook script
 Vendor/             mediaremote-adapter (BSD 3-Clause)
 scripts/build.sh    Builds and bundles Poni.app without Xcode
+scripts/release.sh  Tags a version and publishes a GitHub release (see CHANGELOG.md)
 docs/preview/       README images
 ```
 

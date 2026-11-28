@@ -73,7 +73,7 @@ final class CalendarStore: ObservableObject {
             .prefix(3)
             .map { e in
                 Item(id: e.eventIdentifier ?? UUID().uuidString,
-                     title: e.title ?? "(Tanpa judul)",
+                     title: e.title ?? L("(Tanpa judul)", "(No title)"),
                      start: e.startDate, end: e.endDate, allDay: e.isAllDay,
                      location: e.location?.isEmpty == false ? e.location : nil,
                      color: Color(nsColor: e.calendar.color ?? .systemBlue))
@@ -86,7 +86,6 @@ struct CalendarTabView: View {
     @ObservedObject var stats: SystemStats
     var p: Palette
 
-    private static let id = Locale(identifier: "id_ID")
 
     var body: some View {
         HStack(alignment: .top, spacing: 18) {
@@ -110,16 +109,16 @@ struct CalendarTabView: View {
                     .frame(height: 60, alignment: .leading)
                     .contentTransition(.numericText())
                     .animation(.spring(duration: 0.5), value: context.date)
-                Text(Self.format(context.date, "EEEE, d MMMM yyyy"))
+                Text(Self.format(context.date, Language.isIndonesian ? "EEEE, d MMMM yyyy" : "EEEE, MMMM d, yyyy"))
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(p.fg2)
                     .padding(.top, 4)
                 Spacer(minLength: 0)
                 VStack(alignment: .leading, spacing: 7) {
                     meter("memorychip", "RAM", value: stats.ramFraction,
-                          text: String(format: "%.1f/%.0f GB", stats.ramUsed, stats.ramTotal).replacingOccurrences(of: ".", with: ","),
+                          text: String(format: "%.1f/%.0f GB", stats.ramUsed, stats.ramTotal).decimalForLanguage,
                           color: stats.ramFraction >= 0.9 ? Color(hex: 0xFF453A) : (stats.ramFraction >= 0.75 ? Color(hex: 0xFF9F0A) : p.fill))
-                    meter(stats.charging ? "bolt.fill" : "battery.75percent", stats.charging ? "Mengisi" : "Baterai",
+                    meter(stats.charging ? "bolt.fill" : "battery.75percent", stats.charging ? L("Mengisi", "Charging") : L("Baterai", "Battery"),
                           value: Double(stats.battery) / 100, text: "\(stats.battery)%",
                           color: stats.charging ? Color(hex: 0x30D158) : p.fill)
                 }
@@ -130,7 +129,7 @@ struct CalendarTabView: View {
     private func meter(_ symbol: String, _ label: String, value: Double, text: String, color: Color) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).font(.system(size: 11, weight: .semibold)).frame(width: 14)
-            Text(label).font(.system(size: 11, weight: .medium)).frame(width: 48, alignment: .leading)
+            Text(label).font(.system(size: 11, weight: .medium)).lineLimit(1).frame(width: 60, alignment: .leading)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(p.track)
@@ -138,7 +137,7 @@ struct CalendarTabView: View {
                 }
             }
             .frame(height: 4)
-            Text(text).font(.system(size: 11, weight: .semibold).monospacedDigit()).frame(width: 64, alignment: .trailing)
+            Text(text).font(.system(size: 11, weight: .semibold).monospacedDigit()).frame(width: 56, alignment: .trailing)
         }
         .foregroundStyle(p.fg2)
         .animation(.spring(duration: 0.6), value: value)
@@ -150,13 +149,13 @@ struct CalendarTabView: View {
         case .unknown, .denied:
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: "calendar.badge.exclamationmark").font(.system(size: 22)).foregroundStyle(p.fg2)
-                Text("Poni belum bisa membaca Kalender").font(.system(size: 14, weight: .semibold))
-                Text("Acara hari ini dari aplikasi Kalender akan muncul di sini.")
+                Text(L("Poni belum bisa membaca Kalender", "Poni can't read your Calendar yet")).font(.system(size: 14, weight: .semibold))
+                Text(L("Acara hari ini dari aplikasi Kalender akan muncul di sini.", "Today's events from the Calendar app will show up here."))
                     .font(.system(size: 12)).foregroundStyle(p.fg2)
                 Button {
                     calendar.access == .unknown ? calendar.requestAccess() : calendar.openPrivacySettings()
                 } label: {
-                    Text(calendar.access == .unknown ? "Izinkan akses" : "Buka Pengaturan Privasi")
+                    Text(calendar.access == .unknown ? L("Izinkan akses", "Allow access") : L("Buka Pengaturan Privasi", "Open Privacy Settings"))
                         .font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 12).frame(height: 28)
                         .background(Capsule().fill(p.segOn))
@@ -168,8 +167,8 @@ struct CalendarTabView: View {
             if calendar.items.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Image(systemName: "checkmark.circle").font(.system(size: 22)).foregroundStyle(p.fg2)
-                    Text("Tidak ada acara lagi hari ini").font(.system(size: 14, weight: .semibold))
-                    Text("Waktunya fokus, atau istirahat.").font(.system(size: 12)).foregroundStyle(p.fg2)
+                    Text(L("Tidak ada acara lagi hari ini", "No more events today")).font(.system(size: 14, weight: .semibold))
+                    Text(L("Waktunya fokus, atau istirahat.", "Time to focus, or take a break.")).font(.system(size: 12)).foregroundStyle(p.fg2)
                 }
                 .padding(.top, 8)
             } else {
@@ -186,10 +185,10 @@ struct CalendarTabView: View {
     private func eventRow(_ item: CalendarStore.Item, highlight: Bool) -> some View {
         let now = Date()
         let ongoing = !item.allDay && item.start <= now
-        let tag = ongoing ? "Sedang berlangsung" : (highlight ? "Berikutnya" : nil)
+        let tag = ongoing ? L("Sedang berlangsung", "Happening now") : (highlight ? L("Berikutnya", "Up next") : nil)
         return HStack(spacing: 10) {
             Capsule().fill(item.color).frame(width: 3.5, height: 34)
-            Text(item.allDay ? "Seharian" : Self.format(item.start, "HH.mm"))
+            Text(item.allDay ? L("Seharian", "All day") : Self.format(item.start, L("HH.mm", "HH:mm")))
                 .font(.system(size: 13, weight: .semibold).monospacedDigit())
                 .frame(width: 58, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
@@ -211,14 +210,14 @@ struct CalendarTabView: View {
         if let loc = item.location { parts.append(loc) }
         if !item.allDay {
             let minutes = Int(item.end.timeIntervalSince(item.start) / 60)
-            parts.append(minutes >= 60 && minutes % 60 == 0 ? "\(minutes / 60) jam" : (minutes >= 60 ? "\(minutes / 60) j \(minutes % 60) mnt" : "\(minutes) mnt"))
+            parts.append(minutes >= 60 && minutes % 60 == 0 ? L("\(minutes / 60) jam", "\(minutes / 60) hr") : (minutes >= 60 ? L("\(minutes / 60) j \(minutes % 60) mnt", "\(minutes / 60) hr \(minutes % 60) min") : L("\(minutes) mnt", "\(minutes) min")))
         }
         return parts.joined(separator: " · ")
     }
 
     static func format(_ date: Date, _ pattern: String) -> String {
         let f = DateFormatter()
-        f.locale = id
+        f.locale = Language.locale
         f.dateFormat = pattern
         return f.string(from: date)
     }

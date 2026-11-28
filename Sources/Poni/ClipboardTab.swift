@@ -65,7 +65,7 @@ final class ClipboardStore: ObservableObject {
             insert(Item(kind: Self.kind(of: string), text: string, image: nil, date: Date()))
         } else if let image = NSImage(pasteboard: pb) {
             let size = image.size
-            insert(Item(kind: .image, text: "Gambar · \(Int(size.width))×\(Int(size.height))", image: image, date: Date()))
+            insert(Item(kind: .image, text: L("Gambar · \(Int(size.width))×\(Int(size.height))", "Image · \(Int(size.width))×\(Int(size.height))"), image: image, date: Date()))
         }
     }
 
@@ -147,10 +147,10 @@ struct ClipboardTabView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass").font(.system(size: 11, weight: .semibold)).foregroundStyle(p.fg2)
                     if PreviewMode.active {
-                        Text("Cari di clipboard").font(.system(size: 12)).foregroundStyle(p.fg2)
+                        Text(L("Cari di clipboard", "Search clipboard")).font(.system(size: 12)).foregroundStyle(p.fg2)
                         Spacer(minLength: 0)
                     } else {
-                        TextField("Cari di clipboard", text: $query)
+                        TextField(L("Cari di clipboard", "Search clipboard"), text: $query)
                             .textFieldStyle(.plain)
                             .font(.system(size: 12))
                     }
@@ -161,13 +161,13 @@ struct ClipboardTabView: View {
 
                 ZStack(alignment: .trailing) {
                     if pinsFull > 0 {
-                        Label("Maksimal \(ClipboardStore.maxPins) pin", systemImage: "pin.slash")
+                        Label(L("Maksimal \(ClipboardStore.maxPins) pin", "Up to \(ClipboardStore.maxPins) pins"), systemImage: "pin.slash")
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(Color(hex: 0xFF9F0A))
                             .transition(.blurFade(scale: 0.9, y: 0, radius: 3))
                             .id(pinsFull)
                     } else {
-                        Text("\(clipboard.items.count) item · \(clipboard.pinned.count)/\(ClipboardStore.maxPins) pin")
+                        Text(L("\(clipboard.items.count) item · \(clipboard.pinned.count)/\(ClipboardStore.maxPins) pin", "\(clipboard.items.count) items · \(clipboard.pinned.count)/\(ClipboardStore.maxPins) pinned"))
                             .font(.system(size: 11).monospacedDigit())
                             .foregroundStyle(p.fg2)
                             .transition(.blurFade(scale: 0.9, y: 0, radius: 3))
@@ -177,7 +177,7 @@ struct ClipboardTabView: View {
                 .animation(.spring(duration: 0.35, bounce: 0.3), value: pinsFull)
 
                 if !clipboard.items.isEmpty {
-                    Button("Bersihkan") { clipboard.clear() }
+                    Button(L("Bersihkan", "Clear")) { clipboard.clear() }
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(p.fg2)
                         .buttonStyle(PressStyle())
@@ -188,9 +188,9 @@ struct ClipboardTabView: View {
                 VStack(spacing: 6) {
                     Image(systemName: query.isEmpty ? "doc.on.clipboard" : "magnifyingglass")
                         .font(.system(size: 22)).foregroundStyle(p.fg2)
-                    Text(query.isEmpty ? "Belum ada yang di-copy" : "Tidak ditemukan")
+                    Text(query.isEmpty ? L("Belum ada yang di-copy", "Nothing copied yet") : L("Tidak ditemukan", "No matches"))
                         .font(.system(size: 13, weight: .semibold))
-                    Text(query.isEmpty ? "Teks, link, dan gambar yang kamu copy akan muncul di sini." : "Coba kata lain.")
+                    Text(query.isEmpty ? L("Teks, link, dan gambar yang kamu copy akan muncul di sini.", "Text, links, and images you copy will show up here.") : L("Coba kata lain.", "Try another word."))
                         .font(.system(size: 11)).foregroundStyle(p.fg2)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -233,12 +233,12 @@ private struct ClipRow: View {
     var action: () -> Void
     @State private var hover = false
 
-    private static let relative: RelativeDateTimeFormatter = {
+    private static var relative: RelativeDateTimeFormatter {
         let f = RelativeDateTimeFormatter()
-        f.locale = Locale(identifier: "id_ID")
+        f.locale = Language.locale
         f.unitsStyle = .abbreviated
         return f
-    }()
+    }
 
     var body: some View {
         Button(action: action) {
@@ -266,7 +266,7 @@ private struct ClipRow: View {
 
                 ZStack(alignment: .trailing) {
                     if copied {
-                        Label("Disalin", systemImage: "checkmark")
+                        Label(L("Disalin", "Copied"), systemImage: "checkmark")
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(p.accentText == p.fg ? Color(hex: 0x30D158) : p.accentText)
                             .transition(.blurFade(scale: 0.8, y: 0, radius: 3))
@@ -291,7 +291,7 @@ private struct ClipRow: View {
                 }
                 .buttonStyle(PressStyle())
                 .opacity(pinned || hover ? 1 : 0)
-                .help(pinned ? "Lepas pin" : "Pin (maks 3)")
+                .help(pinned ? L("Lepas pin", "Unpin") : L("Pin (maks 3)", "Pin (up to 3)"))
             }
             .padding(.horizontal, 8)
             .frame(height: 36)
@@ -300,6 +300,6 @@ private struct ClipRow: View {
         }
         .buttonStyle(PressStyle(scale: 0.98))
         .onHover { h in withAnimation(.easeOut(duration: 0.12)) { hover = h } }
-        .help("Klik untuk copy lagi")
+        .help(L("Klik untuk copy lagi", "Click to copy again"))
     }
 }

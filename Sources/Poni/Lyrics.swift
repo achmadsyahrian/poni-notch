@@ -5,9 +5,9 @@ enum LyricsMode: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .off: "Mati"
-        case .panel: "Di panel"
-        case .both: "Panel + notch"
+        case .off: L("Mati", "Off")
+        case .panel: L("Di panel", "In panel")
+        case .both: L("Panel + notch", "Panel + notch")
         }
     }
     static var current: LyricsMode { LyricsMode(rawValue: UserDefaults.standard.string(forKey: "lyrics") ?? "") ?? .panel }

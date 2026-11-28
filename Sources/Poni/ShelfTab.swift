@@ -57,15 +57,15 @@ struct ShelfTabView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(shelf.files.isEmpty ? "File Shelf" : "\(shelf.files.count) file")
+                Text(shelf.files.isEmpty ? "File Shelf" : L("\(shelf.files.count) file", "\(shelf.files.count) files"))
                     .font(.system(size: 12, weight: .semibold))
-                Text("· tarik keluar untuk memindahkan, klik dua kali untuk membuka")
+                Text(L("· tarik keluar untuk memindahkan, klik dua kali untuk membuka", "· drag out to move, double-click to open"))
                     .font(.system(size: 11))
                     .foregroundStyle(p.fg2)
                     .opacity(shelf.files.isEmpty ? 0 : 1)
                 Spacer()
                 if !shelf.files.isEmpty {
-                    Button("Bersihkan") { withAnimation(.spring(duration: 0.4)) { shelf.clear() } }
+                    Button(L("Bersihkan", "Clear")) { withAnimation(.spring(duration: 0.4)) { shelf.clear() } }
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(p.fg2)
                         .buttonStyle(PressStyle())
@@ -97,7 +97,7 @@ struct ShelfTabView: View {
             Image(systemName: targeted ? "tray.and.arrow.down.fill" : "tray.and.arrow.down")
                 .font(.system(size: wide ? 22 : 18, weight: .medium))
                 .symbolEffect(.bounce, value: targeted)
-            Text(targeted ? "Lepaskan sekarang" : (wide ? "Taruh file di sini" : "Taruh"))
+            Text(targeted ? L("Lepaskan sekarang", "Drop it") : (wide ? L("Taruh file di sini", "Drop files here") : L("Taruh", "Drop")))
                 .font(.system(size: 12, weight: .semibold))
         }
         .foregroundStyle(targeted ? p.accentText : p.fg2)
@@ -138,7 +138,7 @@ private struct FileTile: View {
                     .buttonStyle(PressStyle())
                     .offset(x: 6, y: -4)
                     .opacity(hover ? 1 : 0)
-                    .help("Hapus dari shelf")
+                    .help(L("Hapus dari shelf", "Remove from shelf"))
                 }
             Text(url.lastPathComponent)
                 .font(.system(size: 10.5, weight: .medium))

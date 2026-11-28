@@ -60,7 +60,7 @@ struct MediaView: View {
                                    bars: 5, barWidth: 2.6, spacing: 2.4, height: 16)
                             .transition(.blurFade(scale: 0.7, y: 0, radius: 3))
                     } else {
-                        Text("Dijeda")
+                        Text(L("Dijeda", "Paused"))
                             .font(.system(size: 11))
                             .foregroundStyle(p.fg2)
                             .transition(.blurFade(scale: 0.9, y: 0, radius: 3))
@@ -146,7 +146,7 @@ struct MediaView: View {
             Button { media.previous() } label: {
                 Image(systemName: "backward.fill").font(.system(size: 17)).frame(width: 34, height: 34)
             }
-            .help("Sebelumnya")
+            .help(L("Sebelumnya", "Previous"))
 
             Button { media.togglePlay() } label: {
                 ZStack {
@@ -158,12 +158,12 @@ struct MediaView: View {
                 }
                 .frame(width: 36, height: 36)
             }
-            .help(media.isPlaying ? "Jeda" : "Putar")
+            .help(media.isPlaying ? L("Jeda", "Pause") : L("Putar", "Play"))
 
             Button { media.next() } label: {
                 Image(systemName: "forward.fill").font(.system(size: 17)).frame(width: 34, height: 34)
             }
-            .help("Berikutnya")
+            .help(L("Berikutnya", "Next"))
         }
         .buttonStyle(PressStyle())
         .foregroundStyle(p.fg)
@@ -181,9 +181,9 @@ struct MediaView: View {
             .frame(width: 140, height: 140)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Tidak ada yang diputar")
+                Text(L("Tidak ada yang diputar", "Nothing playing"))
                     .font(.system(size: 17, weight: .semibold))
-                Text("Putar lagu di Spotify atau video di browser, nanti muncul di sini.")
+                Text(L("Putar lagu di Spotify atau video di browser, nanti muncul di sini.", "Play a song in Spotify or a video in your browser and it shows up here."))
                     .font(.system(size: 13))
                     .foregroundStyle(p.fg2)
                     .fixedSize(horizontal: false, vertical: true)

@@ -209,12 +209,12 @@ final class BluetoothWatcher: NSObject {
     @objc private func connected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         device.register(forDisconnectNotification: self, selector: #selector(disconnected(_:device:)))
         guard warmedUp, device.deviceClassMajor == 0x04 else { return }
-        emit(device.name ?? "Perangkat audio", .headphones, true, nil)
+        emit(device.name ?? L("Perangkat audio", "Audio device"), .headphones, true, nil)
     }
 
     @objc private func disconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         guard device.deviceClassMajor == 0x04 else { return }
-        emit(device.name ?? "Perangkat audio", .headphones, false, nil)
+        emit(device.name ?? L("Perangkat audio", "Audio device"), .headphones, false, nil)
     }
 
     // MARK: HID
@@ -329,9 +329,9 @@ struct NoticeLeft: View {
 
     private var label: String {
         switch notice.kind {
-        case .charge: "Mengisi daya"
-        case .volume(_, let muted): muted ? "Senyap" : "Volume"
-        case .brightness: "Kecerahan"
+        case .charge: L("Mengisi daya", "Charging")
+        case .volume(_, let muted): muted ? L("Senyap", "Muted") : "Volume"
+        case .brightness: L("Kecerahan", "Brightness")
         case .bluetooth(let name, _, _, _): name
         case .claude(let project, _): project
         }
@@ -362,12 +362,12 @@ struct NoticeRight: View {
         case .bluetooth(_, _, let connected, let level):
             HStack(spacing: 8) {
                 if let level, connected { battery(level, color: .white) }
-                Text(connected ? "Tersambung" : "Terputus")
+                Text(connected ? L("Tersambung", "Connected") : L("Terputus", "Disconnected"))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(connected ? .white.opacity(0.62) : red)
             }
         case .claude(_, let ask):
-            Text(ask ? "Butuh izin" : "Selesai")
+            Text(ask ? L("Butuh izin", "Needs permission") : L("Selesai", "Done"))
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(ask ? Color(hex: 0xFF9F0A) : green)
         }

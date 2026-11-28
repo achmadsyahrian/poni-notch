@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearanceRaw = Appearance.system.rawValue
     @AppStorage("lyrics") private var lyricsRaw = LyricsMode.panel.rawValue
     @AppStorage("clipLimit") private var clipLimit = 50
+    @AppStorage("language") private var languageRaw = Language.system.rawValue
     @AppStorage(NoticeSetting.charge.rawValue) private var notifCharge = true
     @AppStorage(NoticeSetting.hud.rawValue) private var notifHUD = true
     @AppStorage(NoticeSetting.bluetooth.rawValue) private var notifBT = true
@@ -17,7 +18,7 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            row("Gaya") {
+            row(L("Gaya", "Style")) {
                 HStack(spacing: 8) {
                     ForEach(Look.allCases) { look in
                         lookChip(look)
@@ -25,14 +26,18 @@ struct SettingsView: View {
                 }
             }
 
-            row("Tema") {
+            row(L("Bahasa", "Language")) {
+                segmented(Language.allCases.map { ($0.rawValue, $0.title) }, selection: languageRaw) { languageRaw = $0 }
+            }
+
+            row(L("Tema", "Theme")) {
                 segmented(Appearance.allCases.map { ($0.rawValue, $0.title) }, selection: appearanceRaw) { value in
                     appearanceRaw = value
                     Appearance.apply(Appearance(rawValue: value) ?? .system)
                 }
             }
 
-            row("Lirik") {
+            row(L("Lirik", "Lyrics")) {
                 segmented(LyricsMode.allCases.map { ($0.rawValue, $0.title) }, selection: lyricsRaw) { value in
                     lyricsRaw = value
                     NotificationCenter.default.post(name: LyricsMode.changed, object: nil)
@@ -40,16 +45,16 @@ struct SettingsView: View {
             }
 
             row("Clipboard") {
-                segmented(["25", "50", "100"].map { ($0, "\($0) item") }, selection: String(clipLimit)) { value in
+                segmented(["25", "50", "100"].map { ($0, L("\($0) item", "\($0) items")) }, selection: String(clipLimit)) { value in
                     clipLimit = Int(value) ?? 50
                     clipboard.trimToLimit()
                 }
             }
 
-            row("Notifikasi") {
+            row(L("Notifikasi", "Alerts")) {
                 HStack(spacing: 6) {
-                    toggleChip("bolt.fill", "Charger", $notifCharge)
-                    toggleChip("speaker.wave.2.fill", "Volume & kecerahan", $notifHUD)
+                    toggleChip("bolt.fill", L("Charger", "Charging"), $notifCharge)
+                    toggleChip("speaker.wave.2.fill", L("Volume & kecerahan", "Volume & brightness"), $notifHUD)
                     toggleChip("headphones", "Bluetooth", $notifBT)
                     toggleChip("asterisk", "Claude", $notifClaude)
                 }
@@ -59,14 +64,14 @@ struct SettingsView: View {
 
             HStack {
                 PoniSwitch(isOn: Binding(get: { loginEnabled || PreviewMode.active }, set: setLogin), tint: p.switchOn)
-                Text("Buka otomatis saat login").font(.system(size: 13))
+                Text(L("Buka otomatis saat login", "Open at login")).font(.system(size: 13))
 
                 Spacer()
 
                 Button {
                     NSApp.terminate(nil)
                 } label: {
-                    Text("Keluar dari Poni")
+                    Text(L("Keluar dari Poni", "Quit Poni"))
                         .font(.system(size: 12, weight: .medium))
                         .padding(.horizontal, 12)
                         .frame(height: 28)

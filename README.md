@@ -21,7 +21,7 @@ for permission) it briefly expands to tell you.
 
 The name comes from *poni*, Indonesian for "bangs": the notch looks like a fringe of hair at the top of the screen.
 
-> The interface text is in Indonesian (Bahasa Indonesia).
+> Available in English and Indonesian. Poni follows your macOS language, or you can pick one in Settings.
 
 ## Features
 
@@ -79,7 +79,7 @@ Short alerts that grow out of the notch for charging, volume, brightness, Blueto
 <img src="docs/preview/notice-volume.jpg" alt="Volume notification" width="420"> <img src="docs/preview/notice-claude.jpg" alt="Claude permission notification" width="420">
 
 ### Settings
-Style, appearance, lyrics mode, clipboard size, per-type notifications, and launch at login.
+Style, language, appearance, lyrics mode, clipboard size, per-type alerts, and launch at login.
 
 <img src="docs/preview/settings.jpg" alt="Settings tab" width="860">
 
@@ -106,7 +106,7 @@ cd poni-notch
 
 This builds `Poni.app`, copies it to `/Applications`, and launches it. Poni has no Dock icon. It registers
 itself to open at login on first launch (you can turn this off in Settings), and you quit it from
-**Settings → Keluar dari Poni**.
+**Settings → Quit Poni**.
 
 `./scripts/build.sh` without `--install` only produces `build/Poni.app`.
 

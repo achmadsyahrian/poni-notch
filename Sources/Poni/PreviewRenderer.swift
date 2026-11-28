@@ -11,6 +11,7 @@ enum PreviewRenderer {
         let out = URL(fileURLWithPath: dir, isDirectory: true)
         try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         UserDefaults.standard.set(LyricsMode.panel.rawValue, forKey: "lyrics")
+        UserDefaults.standard.set(Language.en.rawValue, forKey: "language")
 
         // Panel terbuka per tab
         shot(out, "hero", look: .onyx, dark: true, tab: .media)
@@ -71,12 +72,12 @@ enum PreviewRenderer {
                 .init(kind: .link, text: "http://localhost:8000/dashboard", image: nil, date: now.addingTimeInterval(-3900))
             ])
         m.sessions.preview([
-            .init(id: "a", project: "shop-api", state: .ask, detail: "Minta izin: Bash", updated: now.addingTimeInterval(-30), workingSince: nil),
-            .init(id: "b", project: "poni", state: .working, detail: "Menjalankan Edit", updated: now, workingSince: now),
-            .init(id: "c", project: "blog", state: .done, detail: "Selesai", updated: now.addingTimeInterval(-600), workingSince: nil)
+            .init(id: "a", project: "shop-api", state: .ask, detail: "Needs permission: Bash", updated: now.addingTimeInterval(-30), workingSince: nil),
+            .init(id: "b", project: "poni", state: .working, detail: "Running Edit", updated: now, workingSince: now),
+            .init(id: "c", project: "blog", state: .done, detail: "Done", updated: now.addingTimeInterval(-600), workingSince: nil)
         ])
-        m.ask.preview(question: "Artisan command untuk bikin migration?",
-                      answer: "```bash\nphp artisan make:migration create_orders_table\n```\nTambahkan `--create=orders` untuk langsung membuat skema tabelnya.",
+        m.ask.preview(question: "Artisan command to create a migration?",
+                      answer: "```bash\nphp artisan make:migration create_orders_table\n```\nAdd `--create=orders` to scaffold the table schema too.",
                       usage: 6)
         m.launcher.preview(["blog", "shop-api", "dashboard", "poni", "portfolio"].map { "/Users/dev/Sites/\($0)" })
         m.mysql.preview(running: true)

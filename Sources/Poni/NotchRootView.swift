@@ -8,6 +8,7 @@ struct NotchRootView: View {
     @ObservedObject var sessions: ClaudeSessions
     @AppStorage("look") private var lookRaw = Look.onyx.rawValue
     @AppStorage("lyrics") private var lyricsRaw = LyricsMode.panel.rawValue
+    @AppStorage("language") private var languageRaw = Language.system.rawValue
     @Environment(\.colorScheme) private var scheme
 
     private var look: Look { Look(rawValue: lookRaw) ?? .onyx }
@@ -59,6 +60,8 @@ struct NotchRootView: View {
             }
         }
         .frame(width: size.width + 2 * ear, height: size.height, alignment: .top)
+        // Ganti bahasa: bangun ulang isinya supaya semua teks ikut berubah.
+        .id(languageRaw)
         .clipShape(shape)
         .background(
             shape.fill(Color.black)
@@ -217,10 +220,10 @@ struct NotchRootView: View {
         return HStack(spacing: 12) {
             HStack(spacing: 5) {
                 Image(systemName: "memorychip").font(.system(size: 11, weight: .semibold))
-                Text(String(format: "%.1f GB", stats.ramUsed).replacingOccurrences(of: ".", with: ","))
+                Text(String(format: "%.1f GB", stats.ramUsed).decimalForLanguage)
             }
             .foregroundStyle(ramColor)
-            .help("Pemakaian RAM")
+            .help(L("Pemakaian RAM", "Memory used"))
 
             HStack(spacing: 5) {
                 Text("\(stats.battery)%")
@@ -229,7 +232,7 @@ struct NotchRootView: View {
                     .foregroundStyle(stats.charging ? Color(hex: 0x30D158) : .white.opacity(0.86))
             }
             .foregroundStyle(.white.opacity(0.86))
-            .help("Baterai")
+            .help(L("Baterai", "Battery"))
         }
         .font(.system(size: 12, weight: .semibold).monospacedDigit())
     }

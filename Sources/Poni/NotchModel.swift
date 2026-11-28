@@ -8,11 +8,11 @@ enum Tab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .media: "Media"
-        case .calendar: "Kalender"
+        case .calendar: L("Kalender", "Calendar")
         case .shelf: "Shelf"
         case .clipboard: "Clipboard"
         case .claude: "Claude"
-        case .settings: "Pengaturan"
+        case .settings: L("Pengaturan", "Settings")
         }
     }
 
@@ -110,7 +110,7 @@ final class NotchModel: ObservableObject {
         case .shelf: 124
         case .clipboard: 218
         case .claude: 300
-        case .settings: 266
+        case .settings: 312
         }
     }
 

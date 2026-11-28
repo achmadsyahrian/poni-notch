@@ -29,9 +29,9 @@ enum Appearance: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .system: "Ikuti sistem"
-        case .light: "Terang"
-        case .dark: "Gelap"
+        case .system: L("Ikuti sistem", "System")
+        case .light: L("Terang", "Light")
+        case .dark: L("Gelap", "Dark")
         }
     }
     static var current: Appearance { Appearance(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "") ?? .system }

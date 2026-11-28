@@ -2,6 +2,16 @@
 
 All notable changes to Poni are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.2.0] - 2026-11-28
+
+### Added
+- English interface. Poni follows the macOS language by default, with a Language option (System, English, Indonesia) in Settings
+- Dates, times, relative times, and decimals follow the selected language
+- macOS permission prompts in English and Indonesian
+
+### Fixed
+- Bluetooth alert text was cut off when the device reports its battery level
+
 ## [0.1.0] - 2026-11-28
 
 First public release.
@@ -18,4 +28,5 @@ First public release.
 - Claude tab: Claude Code session status via hooks, Quick Ask (Haiku/Sonnet), VS Code project launcher, MySQL switch
 - Launch at login, settings for style, theme, lyrics, clipboard size, and notifications
 
+[0.2.0]: https://github.com/achmadsyahrian/poni-notch/releases/tag/v0.2.0
 [0.1.0]: https://github.com/achmadsyahrian/poni-notch/releases/tag/v0.1.0

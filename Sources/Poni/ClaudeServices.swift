@@ -92,20 +92,20 @@ final class ClaudeSessions: ObservableObject {
         case "working":
             s.state = .working
             if before != .working || s.workingSince == nil { s.workingSince = at }
-            s.detail = (input["tool_name"] as? String).map { "Menjalankan \($0)" } ?? "Sedang bekerja"
+            s.detail = (input["tool_name"] as? String).map { L("Menjalankan \($0)", "Running \($0)") } ?? L("Sedang bekerja", "Working")
         case "notify":
             let message = input["message"] as? String ?? ""
             if message.lowercased().contains("permission") {
                 s.state = .ask
                 let tool = message.components(separatedBy: " use ").last.map { $0.trimmingCharacters(in: .punctuationCharacters) }
-                s.detail = tool.map { "Minta izin: \($0)" } ?? "Butuh izin kamu"
+                s.detail = tool.map { L("Minta izin: \($0)", "Needs permission: \($0)") } ?? L("Butuh izin kamu", "Needs your permission")
             } else {
                 s.state = .waiting
-                s.detail = "Menunggu balasanmu"
+                s.detail = L("Menunggu balasanmu", "Waiting for your reply")
             }
         case "done":
             s.state = .done
-            s.detail = "Selesai"
+            s.detail = L("Selesai", "Done")
         default:
             return
         }
@@ -154,9 +154,9 @@ final class QuickAsk: ObservableObject {
     private var timeout: DispatchWorkItem?
 
     static let systemPrompt = """
-    Kamu asisten singkat yang tampil di notch MacBook seorang developer web (Laravel, PHP, JavaScript). \
-    Jawab dalam bahasa yang sama dengan pertanyaan. Sangat ringkas: maksimal 4 kalimat, atau satu blok kode \
-    dengan penjelasan satu kalimat. Tanpa basa-basi, tanpa judul, tanpa daftar panjang.
+    You are a concise assistant shown in a developer's MacBook notch. Always answer in the same language as \
+    the question. Be very brief: at most 4 sentences, or one code block with a one-sentence explanation. \
+    No preamble, no headings, no long lists.
     """
 
     static var claudePath: String? {
@@ -173,12 +173,12 @@ final class QuickAsk: ObservableObject {
         let q = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty, phase != .loading else { return }
         guard let claude = Self.claudePath else {
-            phase = .failed("Claude Code CLI tidak ditemukan.")
+            phase = .failed(L("Claude Code CLI tidak ditemukan.", "Claude Code CLI not found."))
             return
         }
         // Lanjutan hanya membawa satu tanya-jawab terakhir supaya kuota tidak membengkak.
         let prompt = followUp && canFollowUp
-            ? "Konteks sebelumnya:\nT: \(question)\nJ: \(answer)\n\nPertanyaan lanjutan: \(q)"
+            ? "Previous exchange:\nQ: \(question)\nA: \(answer)\n\nFollow-up question: \(q)"
             : q
 
         let p = Process()
@@ -214,10 +214,10 @@ final class QuickAsk: ObservableObject {
                         self.answer = text
                         self.phase = .answer
                     } else if proc.terminationReason == .uncaughtSignal {
-                        self.phase = .failed("Dibatalkan.")
+                        self.phase = .failed(L("Dibatalkan.", "Cancelled."))
                     } else {
-                        let line = problem.split(separator: "\n").last.map(String.init) ?? "Tidak ada jawaban."
-                        self.phase = .failed(line.isEmpty ? "Tidak ada jawaban." : line)
+                        let line = problem.split(separator: "\n").last.map(String.init) ?? L("Tidak ada jawaban.", "No answer.")
+                        self.phase = .failed(line.isEmpty ? L("Tidak ada jawaban.", "No answer.") : line)
                     }
                 }
             }
@@ -229,7 +229,7 @@ final class QuickAsk: ObservableObject {
             timeout = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 60, execute: work)
         } catch {
-            phase = .failed("Gagal menjalankan Claude.")
+            phase = .failed(L("Gagal menjalankan Claude.", "Couldn't run Claude."))
         }
     }
 
@@ -321,7 +321,7 @@ final class ProjectLauncher: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true
-        panel.prompt = "Tambahkan"
+        panel.prompt = L("Tambahkan", "Add")
         panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Herd")
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK else { return }
